@@ -8,3 +8,6 @@ export const adminStats = catchAsync(async (_req, res) => {
 export const operatorStats = catchAsync(async (req, res) => {
   sendResponse(res, { message: 'Your stats loaded', data: await StatsService.getOperatorStats(req.user!.email) });
 });
+export const buyerStats = catchAsync(async (req, res) => {
+  sendResponse(res, { message: 'Your stats loaded', data: await StatsService.getBuyerStats(req.user!.email) });
+});
