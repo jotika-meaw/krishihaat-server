@@ -40,6 +40,8 @@ cp .env.example .env   # fill in DATABASE_URL at least
 npm run dev            # http://localhost:5050
 ```
 
+No Atlas yet? `npm run dev:db` starts a seeded in-memory MongoDB on port 27999.
+
 Scripts: `dev` (tsx watch), `build` (tsc), `start`, `typecheck`, `seed` (demo data; wipes the app collections), `test:smoke` (end-to-end checks on an in-memory MongoDB).
 
 ## Environment variables

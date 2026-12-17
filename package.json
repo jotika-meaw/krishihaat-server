@@ -8,7 +8,8 @@
     "start": "node dist/src/server.js",
     "typecheck": "tsc --noEmit",
     "seed": "tsx src/scripts/seed.ts",
-    "test:smoke": "tsx tests/api-smoke.ts"
+    "test:smoke": "tsx tests/api-smoke.ts",
+    "dev:db": "tsx src/scripts/dev-db.ts"
   },
   "engines": {
     "node": ">=20"

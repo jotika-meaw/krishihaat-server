@@ -5,4 +5,4 @@ dist
 !.env.example
 .vercel
 *.log
-.DS_Store.devdb
+.DS_Store
