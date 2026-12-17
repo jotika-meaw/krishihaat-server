@@ -14,6 +14,8 @@ const env = z
     BETTER_AUTH_URL: z.string().default('http://localhost:3000'),
     SSLC_STORE_ID: z.string().optional(),
     SSLC_STORE_PASSWORD: z.string().optional(),
+    // Optional override, used by tests to point at a fake gateway.
+    SSLC_BASE_URL: z.string().url().optional(),
     SSLC_IS_LIVE: z
       .string()
       .default('false')
@@ -30,6 +32,6 @@ export const config = {
   clientUrls: env.CLIENT_URLS.split(',').map((u) => u.trim()).filter(Boolean),
   serverUrl: env.SERVER_URL,
   betterAuth: { url: env.BETTER_AUTH_URL, jwksUrl: `${env.BETTER_AUTH_URL.replace(/\/$/, '')}/api/auth/jwks` },
-  sslcommerz: { storeId: env.SSLC_STORE_ID, storePassword: env.SSLC_STORE_PASSWORD, isLive: env.SSLC_IS_LIVE },
+  sslcommerz: { storeId: env.SSLC_STORE_ID, storePassword: env.SSLC_STORE_PASSWORD, isLive: env.SSLC_IS_LIVE, baseUrl: env.SSLC_BASE_URL },
   gemini: { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL },
 } as const;

@@ -32,9 +32,9 @@ const getGateway = () => {
     throw new AppError(503, 'Payment gateway is not configured');
   }
   return {
-    baseUrl: config.sslcommerz.isLive
-      ? 'https://securepay.sslcommerz.com'
-      : 'https://sandbox.sslcommerz.com',
+    baseUrl:
+      config.sslcommerz.baseUrl ??
+      (config.sslcommerz.isLive ? 'https://securepay.sslcommerz.com' : 'https://sandbox.sslcommerz.com'),
     storeId: config.sslcommerz.storeId,
     storePassword: config.sslcommerz.storePassword,
   };
