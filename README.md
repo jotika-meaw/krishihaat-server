@@ -37,7 +37,7 @@ Node.js 20+, Express 5, TypeScript, MongoDB with Mongoose 8, zod validation, hel
 ```bash
 npm install
 cp .env.example .env   # fill in DATABASE_URL at least
-npm run dev            # http://localhost:5000
+npm run dev            # http://localhost:5050
 ```
 
 Scripts: `dev` (tsx watch), `build` (tsc), `start`, `typecheck`, `seed` (demo data; wipes the app collections), `test:smoke` (end-to-end checks on an in-memory MongoDB).

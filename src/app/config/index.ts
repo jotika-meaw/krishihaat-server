@@ -6,10 +6,10 @@ dotenv.config({ quiet: true });
 const env = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-    PORT: z.coerce.number().default(5000),
+    PORT: z.coerce.number().default(5050),
     DATABASE_URL: z.string().optional(),
     CLIENT_URLS: z.string().default('http://localhost:3000'),
-    SERVER_URL: z.string().default('http://localhost:5000'),
+    SERVER_URL: z.string().default('http://localhost:5050'),
     // BetterAuth runs in the Next.js client; this is its base URL (issuer of the JWTs we verify).
     BETTER_AUTH_URL: z.string().default('http://localhost:3000'),
     SSLC_STORE_ID: z.string().optional(),
