@@ -4,11 +4,33 @@ REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Banglades
 
 The Next.js frontend lives in the separate `krishihaat-client` repository.
 
-> Status: Phase 2 (infrastructure). Models, routing, validation and the public batch and crop reads are in place. Auth, orders, payments, AI and stats land in Phase 3. Live URL and demo credentials are added before submission.
+> Status: Phase 3 (backend) complete locally. Live URL is added after deployment.
 
 ## Stack
 
-Node.js 20+, Express 5, TypeScript, MongoDB with Mongoose 8, zod validation, helmet, CORS. Planned in Phase 3: BetterAuth (MongoDB adapter, Google login, JWT), SSLCommerz sandbox, Google Gemini.
+Node.js 20+, Express 5, TypeScript, MongoDB with Mongoose 8, zod validation, helmet, CORS, jose (JWT verification), SSLCommerz sandbox, Google Gemini (`@google/genai`).
+
+**Auth:** BetterAuth runs in the Next.js client (MongoDB adapter, email/password and Google, `role`/`phone`/`district`/`address`/`farmName`/`isVerified` as additional fields). Its JWT plugin issues short-lived tokens; this API verifies them against `<BETTER_AUTH_URL>/api/auth/jwks` in `verifyToken`, then `verifyUser`, `verifyOperator` and `verifyAdmin` check the role from the database (401 for no or bad token, 403 for the wrong role or an unverified operator).
+
+## Key features
+
+- Server-side search, category and district filters, sorting and pagination (9 per page) for harvest batches.
+- Batch status rules (open → dispatched → delivered, open → cancelled) that cascade to orders; cancelling marks paid orders refund pending.
+- Pre-orders with the total computed on the server and a unique tranId; SSLCommerz payment validated with the Validation API.
+- No overselling: stock is reduced with one atomic conditional `findOneAndUpdate` after a valid payment; a payment that loses the race is cancelled with `refund_pending`.
+- Admin, operator and buyer dashboards built from MongoDB aggregation pipelines.
+- **AI (Gemini, server only):** a Harvest Assistant for buyers that answers with real open batches from the database (`POST /api/ai/assistant`), and a batch description writer for operators (`POST /api/ai/batch-description`).
+
+## Demo accounts (created by `npm run seed`)
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@krishihaat.com | Admin@123 |
+| Operator (verified) | operator@krishihaat.com | Operator@123 |
+| Operator (verified) | operator2@krishihaat.com | Operator@123 |
+| Operator (waiting for verification) | operator3@krishihaat.com | Operator@123 |
+| Buyer | user@krishihaat.com | User@1234 |
+| Buyer | user2@krishihaat.com | User@1234 |
 
 ## Getting started
 
@@ -18,7 +40,7 @@ cp .env.example .env   # fill in DATABASE_URL at least
 npm run dev            # http://localhost:5000
 ```
 
-Scripts: `dev` (tsx watch), `build` (tsc), `start`, `typecheck`.
+Scripts: `dev` (tsx watch), `build` (tsc), `start`, `typecheck`, `seed` (demo data; wipes the app collections), `test:smoke` (end-to-end checks on an in-memory MongoDB).
 
 ## Environment variables
 
@@ -48,7 +70,7 @@ api/index.ts             Vercel serverless entry
 | Endpoint | Access |
 | --- | --- |
 | `GET /api/batches` (search, category, district, sort, page, limit), `GET /api/batches/latest`, `GET /api/batches/:id`, `GET /api/crops`, `GET /api/crops/:id` | Public |
-| `POST /api/orders`, `GET /api/orders/my`, `GET /api/payments/my`, `POST /api/ai/assistant` | Buyer |
+| `POST /api/orders`, `GET /api/orders/my`, `GET /api/orders/by-tran/:tranId`, `GET /api/payments/my`, `GET /api/buyer/stats`, `POST /api/ai/assistant` | Buyer |
 | `POST/PATCH /api/batches`, `PATCH /api/batches/:id/status`, `GET /api/batches/:id/orders`, `GET /api/batches/mine/list`, `GET /api/operator/stats`, `POST /api/ai/batch-description` | Operator (verified for create/edit) |
 | `POST/PATCH/DELETE /api/crops`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/verify`, `GET /api/admin/batches`, `GET /api/admin/payments`, `GET /api/admin/stats` | Admin |
 | `POST /api/payments/success|fail|cancel/:tranId`, `POST /api/payments/ipn` | SSLCommerz callbacks |
