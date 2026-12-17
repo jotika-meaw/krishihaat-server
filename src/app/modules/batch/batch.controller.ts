@@ -1,5 +1,6 @@
 import { catchAsync } from '../../utils/catchAsync';
 import { sendResponse } from '../../utils/sendResponse';
+import type { BatchStatus } from '../../utils/constants';
 import type { BatchQuery } from './batch.interface';
 import * as BatchService from './batch.service';
 
@@ -36,6 +37,6 @@ export const getBatchOrders = catchAsync(async (req, res) => {
   sendResponse(res, { message: 'Batch orders loaded', data });
 });
 export const getMyBatches = catchAsync(async (req, res) => {
-  const data = await BatchService.getMyBatches(req.user!.email);
+  const data = await BatchService.getMyBatches(req.user!.email, req.query as unknown as { status?: BatchStatus });
   sendResponse(res, { message: 'Your batches loaded', data });
 });

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BD_DISTRICTS, CROP_CATEGORIES } from '../../utils/constants';
+import { BATCH_STATUS, BD_DISTRICTS, CROP_CATEGORIES } from '../../utils/constants';
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 
@@ -22,6 +22,12 @@ export const createBatchSchema = z.object({
 export const updateBatchSchema = z.object({ body: batchFields.partial() });
 export const updateBatchStatusSchema = z.object({
   body: z.object({ status: z.enum(['dispatched', 'delivered', 'cancelled']) }),
+});
+
+export const myBatchesQuerySchema = z.object({
+  query: z.object({
+    status: z.enum(BATCH_STATUS).optional(),
+  }),
 });
 
 export const batchQuerySchema = z.object({
