@@ -41,7 +41,8 @@ export const generateWithGemini = async ({
     const response = await ai.models.generateContent({
       model: config.gemini.model,
       contents,
-      config: { systemInstruction, responseMimeType, responseSchema, temperature },
+      // Give up after 25 s so a slow model returns a friendly error instead of hanging the request.
+      config: { systemInstruction, responseMimeType, responseSchema, temperature, abortSignal: AbortSignal.timeout(25_000) },
     });
     text = response.text;
   } catch (error) {

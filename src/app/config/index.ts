@@ -27,7 +27,7 @@ const env = z
     // Optional override, used by tests to point the Stripe SDK at a fake server.
     STRIPE_API_BASE: z.string().url().optional(),
     GEMINI_API_KEY: z.string().optional(),
-    GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+    GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   })
   .parse(process.env);
 
