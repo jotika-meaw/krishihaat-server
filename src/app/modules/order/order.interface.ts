@@ -1,6 +1,18 @@
 import type { Types } from 'mongoose';
 import type { OrderStatus, PaymentStatus } from '../../utils/constants';
 
+export interface CreateOrderBody {
+  batchId: string;
+  buyerPhone: string;
+  deliveryAddress: string;
+  deliveryDistrict: string;
+  quantityKg: number;
+}
+
+export interface MyOrdersQuery {
+  status?: OrderStatus;
+}
+
 export interface IOrder {
   batchId: Types.ObjectId;
   batchTitle: string;
