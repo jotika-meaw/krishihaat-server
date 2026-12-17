@@ -72,11 +72,14 @@ async function seed() {
   await connectDB();
   const db = mongoose.connection.db!;
   console.log('Clearing KrishiHaat collections…');
+  const oldDemo = await User.find({ email: { $in: DEMO_USERS.map((u) => u.email) } }).select('_id').lean();
+  const oldIds = oldDemo.map((u) => u._id);
   await Promise.all([
     Crop.deleteMany({}), Batch.deleteMany({}), Order.deleteMany({}), Payment.deleteMany({}),
-    User.deleteMany({ email: { $in: DEMO_USERS.map((u) => u.email) } }),
+    User.deleteMany({ _id: { $in: oldIds } }),
+    db.collection('account').deleteMany({ userId: { $in: oldIds } }),
+    db.collection('session').deleteMany({ userId: { $in: oldIds } }),
   ]);
-  await db.collection('account').deleteMany({ accountId: { $regex: /^seed-/ } });
 
   // Users plus BetterAuth credential accounts (passwords hashed the way BetterAuth expects).
   const users = new Map<string, { _id: Types.ObjectId; name: string; farmName?: string }>();
@@ -84,7 +87,7 @@ async function seed() {
     const { password, ...profile } = u;
     const doc = await User.create({ ...profile, emailVerified: true, image: '' });
     await db.collection('account').insertOne({
-      accountId: `seed-${doc._id.toString()}`,
+      accountId: doc._id.toString(), // BetterAuth requires accountId === user id for credentials
       providerId: 'credential',
       userId: doc._id,
       password: await hashPassword(password),
