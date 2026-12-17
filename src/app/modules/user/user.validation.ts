@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BD_DISTRICTS } from '../../utils/constants';
+import { BATCH_STATUS, BD_DISTRICTS, ROLES, TRANSACTION_STATUS } from '../../utils/constants';
 
 export const updateProfileSchema = z.object({
   body: z.object({
@@ -15,4 +15,31 @@ export const updateProfileSchema = z.object({
 export const verifyOperatorSchema = z.object({
   params: z.object({ id: z.string().length(24) }),
   body: z.object({ isVerified: z.boolean() }),
+});
+
+const pagination = {
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+};
+
+export const adminUsersQuerySchema = z.object({
+  query: z.object({
+    role: z.enum(ROLES).optional(),
+    search: z.string().trim().max(80).optional(),
+    ...pagination,
+  }),
+});
+
+export const adminBatchesQuerySchema = z.object({
+  query: z.object({
+    status: z.enum(BATCH_STATUS).optional(),
+    ...pagination,
+  }),
+});
+
+export const adminPaymentsQuerySchema = z.object({
+  query: z.object({
+    status: z.enum(TRANSACTION_STATUS).optional(),
+    ...pagination,
+  }),
 });

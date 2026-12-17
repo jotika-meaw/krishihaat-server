@@ -11,18 +11,18 @@ export const updateMe = catchAsync(async (req, res) => {
   sendResponse(res, { message: 'Profile updated', data });
 });
 export const getAllUsers = catchAsync(async (req, res) => {
-  const data = await UserService.getAllUsers(req.query);
-  sendResponse(res, { message: 'Users loaded', data });
+  const { users, ...meta } = await UserService.getAllUsers(req.query);
+  sendResponse(res, { message: 'Users loaded', data: users, meta });
 });
 export const setOperatorVerified = catchAsync(async (req, res) => {
   const data = await UserService.setOperatorVerified(String(req.params.id), req.body.isVerified);
   sendResponse(res, { message: 'Verification updated', data });
 });
 export const getAllBatchesForAdmin = catchAsync(async (req, res) => {
-  const data = await UserService.getAllBatchesForAdmin(req.query);
-  sendResponse(res, { message: 'Batches loaded', data });
+  const { batches, ...meta } = await UserService.getAllBatchesForAdmin(req.query);
+  sendResponse(res, { message: 'Batches loaded', data: batches, meta });
 });
 export const getAllPayments = catchAsync(async (req, res) => {
-  const data = await UserService.getAllPayments(req.query);
-  sendResponse(res, { message: 'Payments loaded', data });
+  const { payments, ...meta } = await UserService.getAllPayments(req.query);
+  sendResponse(res, { message: 'Payments loaded', data: payments, meta });
 });
