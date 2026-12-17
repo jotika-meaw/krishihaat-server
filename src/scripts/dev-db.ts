@@ -8,7 +8,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 
 MongoMemoryServer.create({ instance: { port: 27999, dbName: 'krishihaat' } }).then((mongo) => {
   const uri = mongo.getUri('krishihaat');
-  execFileSync('npx', ['tsx', 'src/scripts/seed.ts'], {
+  execFileSync(process.execPath, ['--import', 'tsx', 'src/scripts/seed.ts'], {
     env: { ...process.env, NODE_ENV: 'test', DATABASE_URL: uri, CLIENT_URLS: process.env.CLIENT_URLS ?? 'http://localhost:3000' },
     stdio: 'inherit',
   });

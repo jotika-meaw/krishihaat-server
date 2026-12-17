@@ -30,7 +30,7 @@ async function main() {
     new SignJWT({ email, role }).setProtectedHeader({ alg: 'EdDSA', kid: 'test' }).setSubject(email)
       .setIssuer(AUTH_URL).setAudience(AUTH_URL).setExpirationTime('1h').sign(privateKey);
 
-  execFileSync('npx', ['tsx', 'src/scripts/seed.ts'], { env, stdio: 'inherit' });
+  execFileSync(process.execPath, ['--import', 'tsx', 'src/scripts/seed.ts'], { env, stdio: 'inherit' });
 
   const { default: app } = await import('../src/app');
   const { connectDB } = await import('../src/app/lib/db');
