@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { Types } from 'mongoose';
+import { config } from '../../config';
 import { initPayment } from '../../lib/sslcommerz';
+import { createCheckoutSession } from '../../lib/stripe';
 import { AppError } from '../../utils/AppError';
 import { ORDER_STATUS } from '../../utils/constants';
 import { Batch } from '../batch/batch.model';
@@ -56,23 +58,37 @@ export const createOrder = async (email: string, data: CreateOrderBody) => {
     status: 'pending',
     paymentStatus: 'unpaid',
     tranId,
+    paymentGateway: config.paymentProvider,
   });
 
   let gatewayUrl: string;
   try {
-    gatewayUrl = await initPayment({
-      totalAmount,
-      tranId,
-      productName: batch.title,
-      customerName: user.name,
-      customerEmail: buyerEmail,
-      customerAddress: data.deliveryAddress,
-      customerCity: data.deliveryDistrict,
-      customerPhone: data.buyerPhone,
-      shippingName: user.name,
-      shippingAddress: data.deliveryAddress,
-      shippingCity: data.deliveryDistrict,
-    });
+    if (config.paymentProvider === 'stripe') {
+      const session = await createCheckoutSession({
+        totalAmount,
+        tranId,
+        orderId: String(order._id),
+        productName: batch.title,
+        description: `${data.quantityKg} kg × BDT ${batch.pricePerKg}/kg + BDT ${batch.deliveryCharge} delivery`,
+        customerEmail: buyerEmail,
+      });
+      await Order.findByIdAndUpdate(order._id, { gatewaySessionId: session.id });
+      gatewayUrl = session.url;
+    } else {
+      gatewayUrl = await initPayment({
+        totalAmount,
+        tranId,
+        productName: batch.title,
+        customerName: user.name,
+        customerEmail: buyerEmail,
+        customerAddress: data.deliveryAddress,
+        customerCity: data.deliveryDistrict,
+        customerPhone: data.buyerPhone,
+        shippingName: user.name,
+        shippingAddress: data.deliveryAddress,
+        shippingCity: data.deliveryDistrict,
+      });
+    }
   } catch (err) {
     await Order.findByIdAndUpdate(order._id, { status: 'failed' });
     throw err;

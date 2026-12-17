@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import type { OrderStatus, PaymentStatus } from '../../utils/constants';
+import type { OrderStatus, PaymentGateway, PaymentStatus } from '../../utils/constants';
 
 export interface CreateOrderBody {
   batchId: string;
@@ -33,6 +33,9 @@ export interface IOrder {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   tranId: string;
+  paymentGateway: PaymentGateway;
+  /** Stripe Checkout Session id (Stripe orders only). */
+  gatewaySessionId?: string;
   createdAt: Date;
   updatedAt: Date;
 }

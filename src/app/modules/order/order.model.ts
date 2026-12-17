@@ -1,5 +1,5 @@
 import { model, Schema } from 'mongoose';
-import { ORDER_STATUS, PAYMENT_STATUS } from '../../utils/constants';
+import { ORDER_STATUS, PAYMENT_GATEWAYS, PAYMENT_STATUS } from '../../utils/constants';
 import type { IOrder } from './order.interface';
 
 const orderSchema = new Schema<IOrder>(
@@ -28,6 +28,8 @@ const orderSchema = new Schema<IOrder>(
     status: { type: String, enum: ORDER_STATUS, default: 'pending' },
     paymentStatus: { type: String, enum: PAYMENT_STATUS, default: 'unpaid' },
     tranId: { type: String, required: true, unique: true },
+    paymentGateway: { type: String, enum: PAYMENT_GATEWAYS, default: 'sslcommerz' },
+    gatewaySessionId: String,
   },
   { timestamps: true },
 );

@@ -11,7 +11,8 @@
     "test:smoke": "tsx tests/api-smoke.ts",
     "dev:db": "tsx src/scripts/dev-db.ts",
     "test:payments": "tsx tests/payment-flow.ts",
-    "test": "npm run test:smoke && npm run test:payments"
+    "test:stripe": "tsx tests/stripe-flow.ts",
+    "test": "npm run test:smoke && npm run test:payments && npm run test:stripe"
   },
   "engines": {
     "node": ">=20"
@@ -27,6 +28,7 @@
     "jose": "^6.3.1",
     "mongoose": "^8.18.0",
     "morgan": "^1.10.0",
+    "stripe": "^23.3.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {

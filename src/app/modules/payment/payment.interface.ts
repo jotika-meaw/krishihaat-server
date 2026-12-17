@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import type { TransactionStatus } from '../../utils/constants';
+import type { PaymentGateway, TransactionStatus } from '../../utils/constants';
 
 export interface IPayment {
   orderId: Types.ObjectId;
@@ -10,6 +10,7 @@ export interface IPayment {
   currency: string;
   status: TransactionStatus;
   cardType?: string;
+  gateway: PaymentGateway;
   buyerEmail: string;
   operatorEmail: string;
   cropName: string;

@@ -1,5 +1,5 @@
 import { model, Schema } from 'mongoose';
-import { TRANSACTION_STATUS } from '../../utils/constants';
+import { PAYMENT_GATEWAYS, TRANSACTION_STATUS } from '../../utils/constants';
 import type { IPayment } from './payment.interface';
 
 const paymentSchema = new Schema<IPayment>(
@@ -12,6 +12,7 @@ const paymentSchema = new Schema<IPayment>(
     currency: { type: String, default: 'BDT' },
     status: { type: String, enum: TRANSACTION_STATUS, required: true },
     cardType: String,
+    gateway: { type: String, enum: PAYMENT_GATEWAYS, default: 'sslcommerz' },
     buyerEmail: { type: String, required: true, lowercase: true },
     operatorEmail: { type: String, required: true, lowercase: true },
     cropName: { type: String, required: true },

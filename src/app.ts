@@ -25,6 +25,8 @@ const apiLimiter = rateLimit({
 app.use(helmet());
 app.use(cors({ origin: config.clientUrls, credentials: true }));
 // BetterAuth handler is mounted here in Phase 3 (before express.json)
+// Stripe signs the exact bytes it sends, so its webhook gets the raw body (express.json then skips it).
+app.use('/api/payments/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true })); // SSLCommerz posts form data
 app.use(cookieParser());

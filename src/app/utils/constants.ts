@@ -4,6 +4,7 @@ export const BATCH_STATUS = ['open', 'dispatched', 'delivered', 'cancelled'] as 
 export const ORDER_STATUS = ['pending', 'confirmed', 'dispatched', 'delivered', 'failed', 'cancelled'] as const;
 export const PAYMENT_STATUS = ['unpaid', 'paid', 'refund_pending'] as const;
 export const TRANSACTION_STATUS = ['VALID', 'FAILED', 'CANCELLED'] as const;
+export const PAYMENT_GATEWAYS = ['sslcommerz', 'stripe'] as const;
 
 export type Role = (typeof ROLES)[number];
 export type CropCategory = (typeof CROP_CATEGORIES)[number];
@@ -11,6 +12,7 @@ export type BatchStatus = (typeof BATCH_STATUS)[number];
 export type OrderStatus = (typeof ORDER_STATUS)[number];
 export type PaymentStatus = (typeof PAYMENT_STATUS)[number];
 export type TransactionStatus = (typeof TRANSACTION_STATUS)[number];
+export type PaymentGateway = (typeof PAYMENT_GATEWAYS)[number];
 
 /** The 64 districts of Bangladesh, by division. */
 export const BD_DISTRICTS = [
