@@ -16,3 +16,7 @@ export interface IPayment {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface IPaymentWithBatchTitle extends IPayment {
+  batchTitle?: string;
+}
