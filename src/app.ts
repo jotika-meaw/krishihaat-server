@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { config } from './app/config';
@@ -9,6 +10,17 @@ import { notFound } from './app/middlewares/notFound';
 import router from './app/routes';
 
 const app = express();
+
+app.set('trust proxy', 1);
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skip: () => config.env === 'test',
+  message: { success: false, message: 'Too many requests. Please try again later.' },
+});
 
 app.use(helmet());
 app.use(cors({ origin: config.clientUrls, credentials: true }));
@@ -25,7 +37,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ success: true, status: 'ok', time: new Date().toISOString() });
 });
 
-app.use('/api', router);
+app.use('/api', apiLimiter, router);
 app.use(notFound);
 app.use(globalErrorHandler);
 

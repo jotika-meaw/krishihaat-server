@@ -68,21 +68,26 @@ const processSuccessfulPayment = async (tranId: string, body: unknown): Promise<
   );
 
   if (!isValid || !validation) {
-    await Order.findByIdAndUpdate(order._id, { status: 'failed' });
-    const amount = validation && Number.isFinite(Number(validation.amount)) ? Number(validation.amount) : order.totalAmount;
-    await Payment.create({
-      orderId: order._id,
-      batchId: order.batchId,
-      tranId: order.tranId,
-      valId: validation?.val_id ?? callback.val_id,
-      amount,
-      currency: validation?.currency ?? 'BDT',
-      status: 'FAILED',
-      cardType: validation?.card_type,
-      buyerEmail: order.buyerEmail,
-      operatorEmail: order.operatorEmail,
-      cropName: order.cropName,
-    });
+    const failedOrder = await Order.findOneAndUpdate(
+      { _id: order._id, status: 'pending', paymentStatus: 'unpaid' },
+      { status: 'failed' },
+    );
+    if (failedOrder) {
+      const amount = validation && Number.isFinite(Number(validation.amount)) ? Number(validation.amount) : order.totalAmount;
+      await Payment.create({
+        orderId: order._id,
+        batchId: order.batchId,
+        tranId: order.tranId,
+        valId: validation?.val_id ?? callback.val_id,
+        amount,
+        currency: validation?.currency ?? 'BDT',
+        status: 'FAILED',
+        cardType: validation?.card_type,
+        buyerEmail: order.buyerEmail,
+        operatorEmail: order.operatorEmail,
+        cropName: order.cropName,
+      });
+    }
     return redirectUrl('/payment/fail', { tranId: order.tranId, batchId: String(order.batchId) });
   }
 
@@ -130,8 +135,11 @@ const processFailOrCancel = async (tranId: string, outcome: 'FAILED' | 'CANCELLE
   const order = await Order.findOne({ tranId }).lean();
   if (!order) return redirectUrl(path);
 
-  if (order.status === 'pending') {
-    await Order.findByIdAndUpdate(order._id, { status: 'failed' });
+  const failedOrder = await Order.findOneAndUpdate(
+    { _id: order._id, status: 'pending', paymentStatus: 'unpaid' },
+    { status: 'failed' },
+  );
+  if (failedOrder) {
     await Payment.create({
       orderId: order._id,
       batchId: order.batchId,
@@ -170,6 +178,7 @@ export const getMyPayments = async (email: string): Promise<IPaymentWithBatchTit
   return Payment.aggregate<IPaymentWithBatchTitle>([
     { $match: { buyerEmail: email.toLowerCase() } },
     { $sort: { createdAt: -1 } },
+    { $limit: 200 },
     {
       $lookup: {
         from: 'orders',

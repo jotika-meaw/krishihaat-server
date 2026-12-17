@@ -31,6 +31,7 @@ export async function getBatches({ search, category, district, sort, page, limit
       .sort(sort ? SORTS[sort] : { createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
+      .select('-operatorEmail')
       .lean(),
     Batch.countDocuments(filter),
   ]);
@@ -39,10 +40,10 @@ export async function getBatches({ search, category, district, sort, page, limit
 
 /** The six newest open batches that still have kilos left (home page). */
 export const getLatestBatches = () =>
-  Batch.find({ status: 'open', availableKg: { $gt: 0 } }).sort({ createdAt: -1 }).limit(6).lean();
+  Batch.find({ status: 'open', availableKg: { $gt: 0 } }).sort({ createdAt: -1 }).limit(6).select('-operatorEmail').lean();
 
 export async function getBatchById(id: string) {
-  const batch = await Batch.findById(id).lean();
+  const batch = await Batch.findById(id).select('-operatorEmail').lean();
   if (!batch) throw new AppError(404, 'Batch not found');
   return batch;
 }
@@ -249,6 +250,6 @@ export const getBatchOrders = async (email: string, id: string) => {
 export const getMyBatches = async (email: string, query: { status?: BatchStatus } = {}) => {
   const filter: FilterQuery<IBatch> = { operatorEmail: email };
   if (query.status) filter.status = query.status;
-  const batches = await Batch.find(filter).sort({ createdAt: -1 }).lean();
+  const batches = await Batch.find(filter).sort({ createdAt: -1 }).limit(200).lean();
   return batches.map((batch) => ({ ...batch, soldKg: batch.totalKg - batch.availableKg }));
 };

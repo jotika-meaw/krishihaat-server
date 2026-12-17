@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import crypto from 'node:crypto';
 import { Types } from 'mongoose';
 import { initPayment } from '../../lib/sslcommerz';
 import { AppError } from '../../utils/AppError';
@@ -34,7 +34,7 @@ export const createOrder = async (email: string, data: CreateOrderBody) => {
   if (!user) throw new AppError(404, 'Buyer account not found');
 
   const totalAmount = data.quantityKg * batch.pricePerKg + batch.deliveryCharge;
-  const tranId = `KH-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString('hex')}`;
+  const tranId = 'KH-' + crypto.randomBytes(16).toString('hex').toUpperCase();
 
   const order = await Order.create({
     batchId: batch._id,
@@ -90,7 +90,7 @@ export const getMyOrders = async (email: string, query: MyOrdersQuery = {}) => {
     }
     filter.status = status;
   }
-  return Order.find(filter).sort({ createdAt: -1 }).lean();
+  return Order.find(filter).sort({ createdAt: -1 }).limit(200).lean();
 };
 
 export const getOrderById = async (email: string, id: string) => {

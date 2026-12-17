@@ -22,12 +22,12 @@ const inDays = (n: number) => new Date(Date.now() + n * DAY);
 
 /** Demo accounts (listed in the README for examiners). */
 export const DEMO_USERS = [
-  { name: 'Rafiq Islam', email: 'admin@krishihaat.com', password: 'Admin@123', role: 'admin', district: 'Dhaka', isVerified: true },
-  { name: 'Abdul Karim', email: 'operator@krishihaat.com', password: 'Operator@123', role: 'operator', district: 'Rajshahi', farmName: 'Barind Mango Growers', phone: '01811223344', address: 'Godagari, Rajshahi', isVerified: true },
-  { name: 'Shahana Begum', email: 'operator2@krishihaat.com', password: 'Operator@123', role: 'operator', district: 'Dinajpur', farmName: 'Birganj Paddy Farmers', phone: '01722334455', address: 'Birganj, Dinajpur', isVerified: true },
-  { name: 'Hakimpur Lichu Samity', email: 'operator3@krishihaat.com', password: 'Operator@123', role: 'operator', district: 'Dinajpur', farmName: 'Hakimpur Lichu Samity', phone: '01933445566', address: 'Hakimpur, Dinajpur', isVerified: false },
-  { name: 'Nusrat Jahan', email: 'user@krishihaat.com', password: 'User@1234', role: 'user', district: 'Dhaka', phone: '01712345678', address: 'House 7, Road 3, Mirpur 10, Dhaka', isVerified: false },
-  { name: 'Tanvir Ahmed', email: 'user2@krishihaat.com', password: 'User@1234', role: 'user', district: 'Chattogram', phone: '01612345678', address: 'GEC Circle, Chattogram', isVerified: false },
+  { name: 'Rafiq Islam', email: 'admin@krishihaat.com', password: process.env.SEED_ADMIN_PASSWORD || 'Admin@123', role: 'admin', district: 'Dhaka', isVerified: true },
+  { name: 'Abdul Karim', email: 'operator@krishihaat.com', password: process.env.SEED_OPERATOR_PASSWORD || 'Operator@123', role: 'operator', district: 'Rajshahi', farmName: 'Barind Mango Growers', phone: '01811223344', address: 'Godagari, Rajshahi', isVerified: true },
+  { name: 'Shahana Begum', email: 'operator2@krishihaat.com', password: process.env.SEED_OPERATOR_PASSWORD || 'Operator@123', role: 'operator', district: 'Dinajpur', farmName: 'Birganj Paddy Farmers', phone: '01722334455', address: 'Birganj, Dinajpur', isVerified: true },
+  { name: 'Hakimpur Lichu Samity', email: 'operator3@krishihaat.com', password: process.env.SEED_OPERATOR_PASSWORD || 'Operator@123', role: 'operator', district: 'Dinajpur', farmName: 'Hakimpur Lichu Samity', phone: '01933445566', address: 'Hakimpur, Dinajpur', isVerified: false },
+  { name: 'Nusrat Jahan', email: 'user@krishihaat.com', password: process.env.SEED_USER_PASSWORD || 'User@1234', role: 'user', district: 'Dhaka', phone: '01712345678', address: 'House 7, Road 3, Mirpur 10, Dhaka', isVerified: false },
+  { name: 'Tanvir Ahmed', email: 'user2@krishihaat.com', password: process.env.SEED_USER_PASSWORD || 'User@1234', role: 'user', district: 'Chattogram', phone: '01612345678', address: 'GEC Circle, Chattogram', isVerified: false },
 ] as const;
 
 const CROPS = [
