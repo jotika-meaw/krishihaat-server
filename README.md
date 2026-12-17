@@ -2,9 +2,9 @@
 
 REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Bangladesh. Verified farmer groups post upcoming harvests; buyers pre-order by the kilo and pay with SSLCommerz.
 
-Live API: https://krishihaat-server.vercel.app (deployment pending)
+Live API: https://krishihaat-server-jade.vercel.app
 
-Live client: https://krishihaat-client.vercel.app (deployment pending)
+Live client: https://krishihaat-client-chi.vercel.app
 
 The Next.js frontend lives in the separate `krishihaat-client` repository.
 
@@ -105,12 +105,12 @@ All three suites run against an in-memory MongoDB (`mongodb-memory-server`) with
 
 Short checklist; the serverless entry is `api/index.ts`.
 
-- Deploy this repository as a Vercel project (`https://krishihaat-server.vercel.app`, deployment pending).
+- Deploy this repository as a Vercel project (`https://krishihaat-server-jade.vercel.app`).
 - Set every variable from `.env.example` in the Vercel project: `NODE_ENV=production`, `DATABASE_URL` (Atlas, database `krishihaat`), `PAYMENT_PROVIDER`, `SSLC_STORE_ID`, `SSLC_STORE_PASSWORD`, `SSLC_IS_LIVE` (or, with `PAYMENT_PROVIDER=stripe`, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`), `GEMINI_API_KEY`, `GEMINI_MODEL`.
-- `CLIENT_URLS`: comma-separated allowed browser origins, including the production client `https://krishihaat-client.vercel.app` (keep `http://localhost:3000` only if local testing against production is needed).
-- `SERVER_URL=https://krishihaat-server.vercel.app`: this API's public URL; the SSLCommerz success, fail and cancel callbacks are built from it, so it must not point at localhost.
-- `BETTER_AUTH_URL=https://krishihaat-client.vercel.app`: the deployed client is where BetterAuth runs and issues the JWTs this API verifies via `<BETTER_AUTH_URL>/api/auth/jwks`; also add the production client domain to the client's `BETTER_AUTH_TRUSTED_ORIGINS`.
-- With Stripe, add a webhook endpoint `https://krishihaat-server.vercel.app/api/payments/stripe/webhook` in the Stripe Dashboard (test mode) for the four `checkout.session.*` events above and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+- `CLIENT_URLS`: comma-separated allowed browser origins, including the production client `https://krishihaat-client-chi.vercel.app` (keep `http://localhost:3000` only if local testing against production is needed).
+- `SERVER_URL=https://krishihaat-server-jade.vercel.app`: this API's public URL; the SSLCommerz success, fail and cancel callbacks are built from it, so it must not point at localhost.
+- `BETTER_AUTH_URL=https://krishihaat-client-chi.vercel.app`: the deployed client is where BetterAuth runs and issues the JWTs this API verifies via `<BETTER_AUTH_URL>/api/auth/jwks`; also add the production client domain to the client's `BETTER_AUTH_TRUSTED_ORIGINS`.
+- With Stripe, add a webhook endpoint `https://krishihaat-server-jade.vercel.app/api/payments/stripe/webhook` in the Stripe Dashboard (test mode) for the four `checkout.session.*` events above and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 - Do not set `SSLC_BASE_URL` or `STRIPE_API_BASE` in production; they are tests-only overrides.
 - Set `CLIENT_URLS` to the deployed client before seeding production, because seed batch images are served by the client from `/images`, then run `npm run seed` once against the production `DATABASE_URL`.
 

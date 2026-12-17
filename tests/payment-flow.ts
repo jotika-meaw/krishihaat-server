@@ -49,7 +49,7 @@ async function main() {
   const mongo = await MongoMemoryServer.create();
   const env = {
     ...process.env, NODE_ENV: 'test', DATABASE_URL: mongo.getUri('krishihaat'), BETTER_AUTH_URL: AUTH_URL, CLIENT_URLS: CLIENT,
-    SERVER_URL: `http://localhost:${API_PORT}`, SSLC_STORE_ID: 'test', SSLC_STORE_PASSWORD: 'test', SSLC_BASE_URL: `http://localhost:${GW_PORT}`,
+    SERVER_URL: `http://localhost:${API_PORT}`, PAYMENT_PROVIDER: 'sslcommerz', SSLC_STORE_ID: 'test', SSLC_STORE_PASSWORD: 'test', SSLC_BASE_URL: `http://localhost:${GW_PORT}`,
   };
   Object.assign(process.env, env);
   gateway.listen(GW_PORT);
