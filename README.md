@@ -2,6 +2,10 @@
 
 REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Bangladesh. Verified farmer groups post upcoming harvests; buyers pre-order by the kilo and pay with SSLCommerz.
 
+Live API: https://krishihaat-server.vercel.app (deployment pending)
+
+Live client: https://krishihaat-client.vercel.app (deployment pending)
+
 The Next.js frontend lives in the separate `krishihaat-client` repository.
 
 > Status: Phase 3 (backend) complete locally. Live URL is added after deployment.
@@ -40,13 +44,65 @@ cp .env.example .env   # fill in DATABASE_URL at least
 npm run dev            # http://localhost:5050
 ```
 
-No Atlas yet? `npm run dev:db` starts a seeded in-memory MongoDB on port 27999.
+No Atlas yet? `npm run dev:db` starts a seeded in-memory MongoDB on port 27999 (see "Local development database" under Tests). Then start the API with `DATABASE_URL=mongodb://127.0.0.1:27999/krishihaat npm run dev`. Data is lost when `dev:db` stops.
 
-Scripts: `dev` (tsx watch), `build` (tsc), `start`, `typecheck`, `seed` (demo data; wipes the app collections), `test:smoke` (end-to-end checks on an in-memory MongoDB).
+Scripts: `dev` (tsx watch), `build` (tsc), `start`, `typecheck`, `seed` (demo data; wipes the app collections), `dev:db` (seeded in-memory MongoDB on port 27999), `test:smoke` and `test:payments` (end-to-end checks on an in-memory MongoDB, see Tests), `test` (runs both test suites).
 
 ## Environment variables
 
 See `.env.example`. Secrets (MongoDB, BetterAuth, JWT, Google, SSLCommerz, Gemini) live only here, never in the client.
+
+`SSLC_BASE_URL` is an optional override for the SSLCommerz base URL. It is used by the tests only, to point the payment code at a fake gateway on localhost; leave it unset in development and production so the real SSLCommerz sandbox/live URLs are used.
+
+## Packages used
+
+From `package.json` dependencies:
+
+| Package | Purpose |
+| --- | --- |
+| `@google/genai` | Google Gemini client for the AI assistant and batch description writer |
+| `cookie-parser` | Parses cookies on incoming requests |
+| `cors` | Cross-origin requests from the allowed client origins |
+| `dotenv` | Loads environment variables from `.env` |
+| `express` | HTTP server and routing framework |
+| `helmet` | Security headers |
+| `jose` | Verifies BetterAuth JWTs against the JWKS endpoint; the tests also use it to sign test tokens |
+| `mongoose` | MongoDB models, queries and aggregation pipelines |
+| `morgan` | HTTP request logging |
+| `zod` | Request validation and typed environment config |
+
+Notable devDependencies:
+
+| Package | Purpose |
+| --- | --- |
+| `@types/cookie-parser`, `@types/cors`, `@types/express`, `@types/morgan`, `@types/node` | TypeScript types for the packages above |
+| `better-auth` | `hashPassword` from `better-auth/crypto`, used by the seed script to create demo accounts |
+| `mongodb-memory-server` | In-memory MongoDB for `npm run dev:db` and for the tests |
+| `tsx` | Runs TypeScript directly (`dev`, `seed`, tests) |
+| `typescript` | Type checking (`typecheck`) and compilation (`build`) |
+
+## Tests
+
+Both suites run against an in-memory MongoDB (`mongodb-memory-server`) with seeded demo data and a fake JWKS server that signs test JWTs, so no Atlas, client or real SSLCommerz account is needed.
+
+- `npm run test:smoke` — 22 checks in `tests/api-smoke.ts`. Covers public batch reads with search, category/district filters, sorting and pagination (9 per page, page 3 of 3), latest batches and active crops; auth rules (no token and bad token → 401, wrong role → 403, unverified operator cannot create a batch); batch create and the open → dispatched status rule (open → delivered refused); order rules (more kg than available → 400); the atomic stock deduction under a concurrent 7 kg + 7 kg race on 10 kg; the guard that `totalKg` cannot drop below the kg already sold; and per-role aggregation stats (admin, operator, buyer), buyer-sees-only-own-orders, and the admin user list.
+- `npm run test:payments` — 35 checks in `tests/payment-flow.ts`. Runs a fake SSLCommerz gateway (reached through `SSLC_BASE_URL`, tests only) and covers order creation with the server-side total and gateway URL; a validated success (redirect to the client success page, order confirmed/paid, stock reduced, VALID payment recorded); replayed success and IPN idempotency; a tampered amount rejected without touching stock; fail and cancel callbacks; the last-kilo race (exactly one of two simultaneous payments confirmed, the other cancelled with `refund_pending`, `availableKg` never below 0, the loser redirected with `soldOut=1`, both VALID payments kept for the refund); order rules (more than available, fractional kg, dispatched batch, below minimum order, client-sent `totalAmount` ignored); ownership and role checks (another operator's buyers and batch, another buyer's order, profile updates cannot change role/email/verification, operators cannot order); delete and cancel rules (batch with confirmed orders cannot be deleted, cancelling makes paid orders refund pending, cancelled is final, a crop used by batches cannot be deleted but an unused one can); and the verification gate (unverified operator blocked, then able to create a batch after the admin verifies them).
+
+### Local development database
+
+`npm run dev:db` (`src/scripts/dev-db.ts`) starts a seeded in-memory MongoDB on port 27999 and stays running until stopped with Ctrl+C; data is lost when it stops. Start the API against it with `DATABASE_URL=mongodb://127.0.0.1:27999/krishihaat`, and point the client's `DATABASE_URL` at the same URI so BetterAuth uses the same seeded database.
+
+## Deploying to Vercel
+
+Short checklist; the serverless entry is `api/index.ts`.
+
+- Deploy this repository as a Vercel project (`https://krishihaat-server.vercel.app`, deployment pending).
+- Set every variable from `.env.example` in the Vercel project: `NODE_ENV=production`, `DATABASE_URL` (Atlas, database `krishihaat`), `SSLC_STORE_ID`, `SSLC_STORE_PASSWORD`, `SSLC_IS_LIVE`, `GEMINI_API_KEY`, `GEMINI_MODEL`.
+- `CLIENT_URLS`: comma-separated allowed browser origins, including the production client `https://krishihaat-client.vercel.app` (keep `http://localhost:3000` only if local testing against production is needed).
+- `SERVER_URL=https://krishihaat-server.vercel.app`: this API's public URL; the SSLCommerz success, fail and cancel callbacks are built from it, so it must not point at localhost.
+- `BETTER_AUTH_URL=https://krishihaat-client.vercel.app`: the deployed client is where BetterAuth runs and issues the JWTs this API verifies via `<BETTER_AUTH_URL>/api/auth/jwks`; also add the production client domain to the client's `BETTER_AUTH_TRUSTED_ORIGINS`.
+- Do not set `SSLC_BASE_URL` in production; it is a tests-only override.
+- Set `CLIENT_URLS` to the deployed client before seeding production, because seed batch images are served by the client from `/images`, then run `npm run seed` once against the production `DATABASE_URL`.
 
 ## Architecture
 
