@@ -10,11 +10,8 @@ const env = z
     DATABASE_URL: z.string().optional(),
     CLIENT_URLS: z.string().default('http://localhost:3000'),
     SERVER_URL: z.string().default('http://localhost:5000'),
-    BETTER_AUTH_SECRET: z.string().optional(),
-    BETTER_AUTH_URL: z.string().default('http://localhost:5000'),
-    GOOGLE_CLIENT_ID: z.string().optional(),
-    GOOGLE_CLIENT_SECRET: z.string().optional(),
-    JWT_SECRET: z.string().optional(),
+    // BetterAuth runs in the Next.js client; this is its base URL (issuer of the JWTs we verify).
+    BETTER_AUTH_URL: z.string().default('http://localhost:3000'),
     SSLC_STORE_ID: z.string().optional(),
     SSLC_STORE_PASSWORD: z.string().optional(),
     SSLC_IS_LIVE: z
@@ -32,9 +29,7 @@ export const config = {
   databaseUrl: env.DATABASE_URL,
   clientUrls: env.CLIENT_URLS.split(',').map((u) => u.trim()).filter(Boolean),
   serverUrl: env.SERVER_URL,
-  betterAuth: { secret: env.BETTER_AUTH_SECRET, url: env.BETTER_AUTH_URL },
-  google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET },
-  jwtSecret: env.JWT_SECRET,
+  betterAuth: { url: env.BETTER_AUTH_URL, jwksUrl: `${env.BETTER_AUTH_URL.replace(/\/$/, '')}/api/auth/jwks` },
   sslcommerz: { storeId: env.SSLC_STORE_ID, storePassword: env.SSLC_STORE_PASSWORD, isLive: env.SSLC_IS_LIVE },
   gemini: { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL },
 } as const;
