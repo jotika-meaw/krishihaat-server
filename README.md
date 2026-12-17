@@ -2,11 +2,14 @@
 
 REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Bangladesh. Verified farmer groups post upcoming harvests; buyers pre-order by the kilo and pay with SSLCommerz.
 
-Live API: https://krishihaat-server-jade.vercel.app
+| | Link |
+| --- | --- |
+| Live API | https://krishihaat-server-jade.vercel.app |
+| Live site | https://krishihaat-client-chi.vercel.app |
+| Server repository (this one) | https://github.com/jotika-meaw/krishihaat-server |
+| Client repository | https://github.com/jotika-meaw/krishihaat-client |
 
-Live client: https://krishihaat-client-chi.vercel.app
-
-The Next.js frontend lives in the separate `krishihaat-client` repository.
+The Next.js frontend lives in the separate [krishihaat-client](https://github.com/jotika-meaw/krishihaat-client) repository.
 
 > Status: Phase 3 (backend) complete locally. Live URL is added after deployment.
 
