@@ -1,6 +1,6 @@
 /**
  * Seeds demo data so every flow can be checked: 10 crops, an admin, 2 verified
- * operators, 1 operator waiting for verification, 2 buyers, 12 batches (open,
+ * operators, 1 operator waiting for verification, 2 buyers, 15 batches (open,
  * sold out, dispatched, delivered, cancelled) and paid orders with payments.
  *
  * Run: npm run seed   (wipes the KrishiHaat collections first; refuses in production unless SEED_FORCE=true)
@@ -51,6 +51,10 @@ type BatchSeed = {
 };
 
 const BATCHES: BatchSeed[] = [
+  // These three take the open batches past 9, so /batches has a second page. Listed first so the home page keeps its newest six.
+  { crop: 'Sundarbans Honey', title: 'Shyamnagar Goran honey, summer flow', image: 'honey-collection-in-sundarbans.jpg', district: 'Satkhira', harvestIn: 95, totalKg: 250, soldKg: 0, price: 1050, min: 1, delivery: 120, status: 'open', op: 1, description: 'Goran honey collected by mouals from the Satkhira side of the Sundarbans. Darker and fuller than khalisha, strained through cloth and packed in 1 kg jars.' },
+  { crop: 'Katarivog Rice', title: 'Rangpur Katarivog, small-mill batch', image: 'display-bowls-of-different-rice-grains-at.jpg', district: 'Rangpur', harvestIn: 110, totalKg: 1800, soldKg: 0, price: 112, min: 10, delivery: 180, status: 'open', op: 2, description: 'Fine Katarivog grown near Rangpur, sun-dried and milled in small lots after harvest. Packed in 10 kg bags.' },
+  { crop: 'Diamond Potato', title: 'Bogura Diamond Potato, field-fresh', image: 'potato-harvest-matlab.jpg', district: 'Bogura', harvestIn: 68, totalKg: 2200, soldKg: 0, price: 34, min: 20, delivery: 120, status: 'open', op: 2, description: 'Diamond potatoes lifted from sandy Bogura soil, hand-sorted and packed in 20 kg net bags within two days of harvest.' },
   { crop: 'Himsagar Mango', title: 'Rajshahi Himsagar Mango, early harvest', image: 'rajshahi-mango-in-the-garden.jpg', district: 'Rajshahi', harvestIn: 23, totalKg: 2000, soldKg: 1240, price: 120, min: 5, delivery: 150, status: 'open', op: 1, description: 'Himsagar from 40-year-old trees on the Barind tract, picked by hand at first colour and packed the same day in 10 kg ventilated crates lined with straw. No carbide, no formalin. Expect fruit of 250 to 350 g that ripens three to five days after it reaches you.' },
   { crop: 'Langra Mango', title: 'Chapai Nawabganj Langra, tree-ripened', image: 'a-vibrant-pile-of-ripe-mangoes-in.jpg', district: 'Chapai Nawabganj', harvestIn: 37, totalKg: 1500, soldKg: 380, price: 110, min: 5, delivery: 150, status: 'open', op: 1, description: 'Langra left on the tree a few extra days for full aroma, then packed in single layers so the thin skin does not bruise. Best eaten within four days of delivery.' },
   { crop: 'Sundarbans Honey', title: 'Koyra wild Khalisha honey, spring flow', image: 'honey-collection-in-sundarbans.jpg', district: 'Khulna', harvestIn: 18, totalKg: 300, soldKg: 216, price: 1200, min: 1, delivery: 120, status: 'open', op: 1, description: 'Raw khalisha honey from the first spring flow, strained through cloth only. Light, floral and slow to crystallise. Packed in 1 kg glass jars.' },

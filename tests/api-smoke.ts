@@ -19,7 +19,7 @@ const check = (name: string, ok: boolean, detail = '') => {
 
 async function main() {
   const mongo = await MongoMemoryServer.create();
-  const env = { ...process.env, NODE_ENV: 'test', DATABASE_URL: mongo.getUri('krishihaat'), BETTER_AUTH_URL: AUTH_URL, CLIENT_URLS: 'http://localhost:3000' };
+  const env = { ...process.env, NODE_ENV: 'test', DATABASE_URL: mongo.getUri('krishihaat'), BETTER_AUTH_URL: AUTH_URL, CLIENT_URLS: 'http://localhost:3000', GEMINI_API_KEY: '' };
   Object.assign(process.env, env);
 
   // Fake BetterAuth JWKS endpoint.
@@ -53,9 +53,9 @@ async function main() {
 
   // Public reads, search, filters, sort, pagination (challenges 1 and 3)
   let r = await api('/api/batches');
-  check('GET /batches lists open batches', r.status === 200 && r.json.meta?.total === 9, `total=${r.json.meta?.total}`);
-  r = await api('/api/batches?limit=4&page=3');
-  check('pagination returns page 3 of 3', r.json.data?.length === 1 && r.json.meta?.totalPages === 3);
+  check('GET /batches lists open batches', r.status === 200 && r.json.meta?.total === 12, `total=${r.json.meta?.total}`);
+  r = await api('/api/batches?limit=5&page=3');
+  check('pagination returns page 3 of 3', r.json.data?.length === 2 && r.json.meta?.totalPages === 3);
   r = await api('/api/batches?search=mango');
   check('search by title/crop', r.json.meta?.total === 2, `total=${r.json.meta?.total}`);
   r = await api('/api/batches?category=Rice%20%26%20Grain&district=Dinajpur&sort=price-asc');
@@ -110,6 +110,20 @@ async function main() {
 
   r = await api(`/api/batches/${id}/status`, { method: 'PATCH', token: op, body: { status: 'dispatched' } });
   check('open → dispatched', r.status === 200);
+
+  // Profile phone: optional, and dashes are accepted
+  r = await api('/api/users/me', { method: 'PATCH', token: admin, body: { name: 'Rafiq Islam', phone: '' } });
+  check('profile saves with an empty phone', r.status === 200 && !r.json.data?.phone, r.json.message);
+  r = await api('/api/users/me', { method: 'PATCH', token: admin, body: { phone: '01712-345678' } });
+  check('dashed phone is saved without dashes', r.status === 200 && r.json.data?.phone === '01712345678', r.json.message);
+  r = await api('/api/users/me', { method: 'PATCH', token: admin, body: { phone: '12345' } });
+  check('invalid phone still refused', r.status === 400 && r.json.errors?.[0]?.path === 'phone');
+  r = await api('/api/users/me', { method: 'PATCH', token: admin, body: { phone: '' } });
+  check('empty phone clears the saved number', r.status === 200 && !r.json.data?.phone);
+
+  // AI keywords are optional. Gemini has no key here, so a valid request stops at 503 instead of 400.
+  r = await api('/api/ai/batch-description', { method: 'POST', token: op, body: { cropId: mango._id, district: 'Rajshahi', keywords: '' } });
+  check('AI description accepts empty keywords', r.status === 503, `${r.status} ${r.json.message}`);
 
   // Stats from aggregation
   r = await api('/api/admin/stats', { token: admin });
