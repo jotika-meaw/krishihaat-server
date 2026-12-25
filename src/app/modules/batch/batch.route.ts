@@ -12,6 +12,6 @@ export const batchRoutes = Router()
   .get('/:id', BatchController.getBatchById)
   .post('/', verifyToken, verifyVerifiedOperator, validateRequest(createBatchSchema), BatchController.createBatch)
   .patch('/:id', verifyToken, verifyVerifiedOperator, validateRequest(updateBatchSchema), BatchController.updateBatch)
-  .delete('/:id', verifyToken, verifyOperator, BatchController.deleteBatch)
-  .patch('/:id/status', verifyToken, verifyOperator, validateRequest(updateBatchStatusSchema), BatchController.updateBatchStatus)
+  .delete('/:id', verifyToken, verifyVerifiedOperator, BatchController.deleteBatch)
+  .patch('/:id/status', verifyToken, verifyVerifiedOperator, validateRequest(updateBatchStatusSchema), BatchController.updateBatchStatus)
   .get('/:id/orders', verifyToken, verifyOperator, BatchController.getBatchOrders);

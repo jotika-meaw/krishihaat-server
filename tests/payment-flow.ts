@@ -214,6 +214,12 @@ async function main() {
   await call(`/api/admin/users/${waiting!._id}/verify`, { method: 'PATCH', token: admin, body: { isVerified: true } });
   r = await call('/api/batches', { method: 'POST', token: op3, body: newBatch });
   check('verified by admin, can now create a batch', r.status === 201, r.json.message);
+  const ownId = r.json.data?._id;
+  await call(`/api/admin/users/${waiting!._id}/verify`, { method: 'PATCH', token: admin, body: { isVerified: false } });
+  r = await call(`/api/batches/${ownId}/status`, { method: 'PATCH', token: op3, body: { status: 'cancelled' } });
+  check('unverified again: cannot change own batch status', r.status === 403, r.json.message);
+  r = await call(`/api/batches/${ownId}`, { method: 'DELETE', token: op3 });
+  check('unverified again: cannot delete own batch', r.status === 403, r.json.message);
 
   server.close();
   authServer.close();
