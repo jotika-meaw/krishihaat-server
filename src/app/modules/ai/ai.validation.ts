@@ -15,6 +15,6 @@ export const batchDescriptionSchema = z.object({
   body: z.object({
     cropId: z.string().regex(/^[a-f\d]{24}$/i, 'Invalid crop id'),
     district: z.enum(BD_DISTRICTS),
-    keywords: z.string().trim().min(3).max(200),
+    keywords: z.string().trim().max(200).default(''),
   }),
 });

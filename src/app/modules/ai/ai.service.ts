@@ -122,7 +122,7 @@ export const askHarvestAssistant = async (
 const DESCRIPTION_SYSTEM_INSTRUCTION = [
   'You write marketplace listings for KrishiHaat, a Bangladeshi farm-produce marketplace.',
   'Write an attractive, honest batch description of 70-110 words in plain text only: no markdown, headings or bullet lists.',
-  'Do not invent certifications, awards, quantities, prices or any facts that are not given in the keywords.',
+  'Do not invent certifications, awards, quantities, prices or any facts that are not given in the prompt.',
 ].join(' ');
 
 export const writeBatchDescription = async ({ cropId, district, keywords }: BatchDescriptionRequest) => {
@@ -133,7 +133,7 @@ export const writeBatchDescription = async ({ cropId, district, keywords }: Batc
   const contents = [
     `Crop: ${crop.name} (${crop.category}, season: ${crop.season})`,
     `District: ${district}`,
-    `Keywords: ${keywords}`,
+    ...(keywords ? [`Keywords: ${keywords}`] : []),
     'Write the batch description now, using only the facts above.',
   ].join('\n');
 

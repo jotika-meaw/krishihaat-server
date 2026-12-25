@@ -64,11 +64,13 @@ export const updateMe = async (email: string, data: unknown) => {
   if (existing.role === 'operator' && typeof body.farmName === 'string' && body.farmName.trim()) {
     update.farmName = body.farmName.trim();
   }
-  if (Object.keys(update).length === 0) return getMe(email);
+  // Phone is optional, so an empty value removes the saved number.
+  const clearPhone = body.phone === '';
+  if (Object.keys(update).length === 0 && !clearPhone) return getMe(email);
 
   const user = await User.findOneAndUpdate(
     { email: email.toLowerCase() },
-    { $set: update },
+    { $set: update, ...(clearPhone ? { $unset: { phone: 1 } } : {}) },
     { new: true, runValidators: true },
   ).lean();
   if (!user) throw new AppError(404, 'User not found');
